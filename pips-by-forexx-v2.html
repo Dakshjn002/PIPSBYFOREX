@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIPS BY FOREXX — India's Institutional Trading Intelligence</title>
+<meta name="description" content="Premium stock calls, trading education, and live market intelligence for serious Indian traders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   TOKENS & RESET
+   ============================================================ */
+:root {
+  --ink:       #050C1A;
+  --ink2:      #071426;
+  --surface:   rgba(8,18,45,0.94);
+  --surface2:  rgba(11,24,56,0.96);
+  --blue:      #1557FF;
+  --blue2:     #4080FF;
+  --cyan:      #00CFFF;
+  --gain:      #00C87A;
+  --loss:      #E8364D;
+  --warn:      #FFB547;
+  --txt:       #DDE8F8;
+  --txt2:      #8BA4C0;
+  --txt3:      #3D566E;
+  --bdr:       rgba(255,255,255,0.055);
+  --bdr2:      rgba(64,128,255,0.22);
+  --glow-b:    0 0 40px rgba(21,87,255,0.28);
+  --glow-g:    0 0 30px rgba(0,200,122,0.22);
+  --glow-r:    0 0 30px rgba(232,54,77,0.22);
+  --ease:      cubic-bezier(0.22, 1, 0.36, 1);
+  --r:         2px;
+  --fn:        'Rajdhani', sans-serif;
+  --fb:        'Orbitron', monospace;
+  --fm:        'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--fn);
+  background: var(--ink);
+  color: var(--txt);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: var(--fn); }
+input, select { font-family: var(--fn); }
+img { max-width: 100%; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+#CX {
+  position: fixed; pointer-events: none; z-index: 99999;
+  width: 18px; height: 18px; border: 1.5px solid var(--cyan);
+  border-radius: 50%; transform: translate(-50%,-50%);
+  transition: width .18s, height .18s, background .18s, border-color .18s;
+  mix-blend-mode: screen; display: none;
+}
+@media (pointer: fine) { #CX { display: block; } }
+
+/* ============================================================
+   PAGES
+   ============================================================ */
+.PG { display: none; animation: pgIn .4s var(--ease); }
+.PG.on { display: block; }
+@keyframes pgIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+#NAV {
+  position: fixed; inset: 0 0 auto 0; z-index: 900;
+  height: 60px; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 40px;
+  background: rgba(5,12,26,0.82);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--bdr);
+  transition: height .3s, background .3s;
+}
+#NAV.scrolled { height: 52px; background: rgba(5,12,26,0.97); }
+.nav-logo {
+  font-family: var(--fb); font-size: 12px; font-weight: 900;
+  letter-spacing: 2px;
+  background: linear-gradient(100deg, #fff 0%, var(--blue2) 50%, var(--cyan) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  cursor: pointer; user-select: none;
+}
+.nav-links { display: flex; gap: 2px; }
+.NL {
+  padding: 8px 14px; font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--txt2); cursor: pointer; border-radius: var(--r);
+  transition: color .2s, background .2s; white-space: nowrap;
+}
+.NL:hover, .NL.act { color: var(--txt); background: rgba(64,128,255,0.1); }
+.NL.act { color: var(--cyan); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.nav-market-pill {
+  display: flex; align-items: center; gap: 7px; padding: 5px 12px;
+  border: 1px solid var(--bdr); border-radius: var(--r);
+  font-family: var(--fm); font-size: 10px; color: var(--txt2);
+}
+#nav-mdot { width: 7px; height: 7px; border-radius: 50%; background: var(--txt3); }
+#nav-mdot.open { background: var(--gain); animation: blink 1.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.btn-sm {
+  padding: 7px 18px; border-radius: var(--r); font-size: 12px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  border: none; transition: all .25s;
+}
+.btn-sm.ghost {
+  background: transparent; color: var(--blue2);
+  border: 1px solid rgba(64,128,255,0.3);
+}
+.btn-sm.ghost:hover { background: rgba(21,87,255,0.1); box-shadow: var(--glow-b); }
+.btn-sm.solid {
+  background: var(--blue); color: #fff;
+}
+.btn-sm.solid:hover { background: var(--blue2); transform: translateY(-1px); box-shadow: var(--glow-b); }
+#nav-user-area { display: none; align-items: center; gap: 10px; }
+.nav-uname { font-size: 12px; color: var(--txt2); }
+.nav-badge {
+  padding: 2px 8px; border-radius: 1px; font-family: var(--fm);
+  font-size: 9px; text-transform: uppercase; letter-spacing: 1px;
+}
+.nav-badge.free { background: rgba(64,128,255,0.15); color: var(--blue2); border: 1px solid rgba(64,128,255,0.2); }
+.nav-badge.pro { background: rgba(255,181,71,0.15); color: var(--warn); border: 1px solid rgba(255,181,71,0.2); }
+
+/* hamburger */
+.ham { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 6px; }
+.ham span { width: 22px; height: 1.5px; background: var(--txt2); border-radius: 2px; transition: .3s; display: block; }
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .ham { display: flex; }
+  #NAV { padding: 0 20px; }
+}
+.mob-menu {
+  display: none; position: fixed; inset: 60px 0 0 0; z-index: 899;
+  background: rgba(5,12,26,0.98); backdrop-filter: blur(24px);
+  flex-direction: column; padding: 24px 20px; gap: 4px;
+  border-top: 1px solid var(--bdr);
+}
+.mob-menu.open { display: flex; }
+.mob-link {
+  padding: 14px 12px; font-size: 15px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--txt2);
+  border-bottom: 1px solid var(--bdr); cursor: pointer;
+}
+.mob-link:hover { color: var(--cyan); }
+
+/* ============================================================
+   TICKER TAPE
+   ============================================================ */
+#TICKER {
+  position: fixed; top: 60px; left: 0; right: 0; z-index: 800;
+  height: 32px; background: rgba(5,12,26,0.9);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bdr);
+  overflow: hidden; display: flex; align-items: center;
+}
+.ticker-inner {
+  display: flex; gap: 0; white-space: nowrap;
+  animation: tickerScroll 90s linear infinite;
+  will-change: transform;
+}
+.ticker-inner:hover { animation-play-state: paused; }
+@keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+.ti {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 0 20px; height: 32px;
+  border-right: 1px solid var(--bdr); font-family: var(--fm);
+  font-size: 10px; white-space: nowrap;
+}
+.ti-name { color: var(--txt2); font-weight: 500; }
+.ti-price { color: var(--txt); font-weight: 700; }
+.ti-ch.up { color: var(--gain); }
+.ti-ch.dn { color: var(--loss); }
+
+/* ============================================================
+   BODY OFFSET (for fixed nav + ticker)
+   ============================================================ */
+.page-wrap { padding-top: 92px; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  min-height: calc(100vh - 92px);
+  display: grid; grid-template-columns: 1fr 480px;
+  gap: 0; padding: 80px 40px 60px;
+  position: relative; overflow: hidden;
+  max-width: 1400px; margin: 0 auto;
+  align-items: center;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 70% 40%, rgba(21,87,255,0.09) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(0,207,255,0.05) 0%, transparent 60%);
+}
+.hero-grid-bg {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(var(--bdr) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bdr) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+.hero-left { position: relative; z-index: 2; }
+.hero-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--fm); font-size: 10px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--cyan);
+  margin-bottom: 24px;
+  opacity: 0; animation: riseIn .8s var(--ease) .2s forwards;
+}
+.hero-label::before {
+  content:''; width: 24px; height: 1px; background: var(--cyan);
+}
+.hero-h1 {
+  font-family: var(--fb); font-size: clamp(32px,4.5vw,56px);
+  font-weight: 900; line-height: 1.08; letter-spacing: -1px;
+  color: #fff; margin-bottom: 20px;
+  opacity: 0; animation: riseIn .9s var(--ease) .4s forwards;
+}
+.hero-h1 em {
+  font-style: normal;
+  background: linear-gradient(100deg, var(--blue2), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-p {
+  font-size: 16px; font-weight: 400; line-height: 1.75;
+  color: var(--txt2); max-width: 480px; margin-bottom: 44px;
+  opacity: 0; animation: riseIn .9s var(--ease) .6s forwards;
+}
+.hero-cta {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  opacity: 0; animation: riseIn .9s var(--ease) .8s forwards;
+}
+.btn-lg {
+  padding: 14px 32px; border-radius: var(--r);
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  border: none; transition: all .3s; position: relative; overflow: hidden;
+}
+.btn-lg.primary {
+  background: var(--blue); color: #fff;
+}
+.btn-lg.primary::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+  opacity: 0; transition: opacity .3s;
+}
+.btn-lg.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(21,87,255,0.45); }
+.btn-lg.primary:hover::after { opacity: 1; }
+.btn-lg.outline {
+  background: transparent; color: var(--txt);
+  border: 1px solid var(--bdr2);
+}
+.btn-lg.outline:hover { background: rgba(64,128,255,0.08); border-color: rgba(64,128,255,0.4); }
+
+@keyframes riseIn { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+
+.hero-stats {
+  display: flex; gap: 0; margin-top: 64px; padding-top: 40px;
+  border-top: 1px solid var(--bdr);
+  opacity: 0; animation: riseIn .9s var(--ease) 1s forwards;
+}
+.hstat { flex: 1; padding-right: 24px; border-right: 1px solid var(--bdr); margin-right: 24px; }
+.hstat:last-child { border: none; margin: 0; }
+.hstat-n {
+  font-family: var(--fb); font-size: 28px; font-weight: 900;
+  background: linear-gradient(100deg, #fff, var(--blue2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hstat-l { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--txt3); margin-top: 3px; }
+
+/* Hero right panel */
+.hero-right { position: relative; z-index: 2; opacity: 0; animation: riseIn .9s var(--ease) .6s forwards; }
+.market-panel {
+  background: var(--surface);
+  border: 1px solid var(--bdr);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.mp-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--bdr);
+  background: rgba(255,255,255,0.02);
+}
+.mp-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--txt2); }
+.mp-live {
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--fm); font-size: 9px; color: var(--txt3);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+#mp-live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--txt3); }
+#mp-live-dot.open { background: var(--gain); animation: blink 1.5s infinite; }
+.mp-row {
+  display: grid; grid-template-columns: 1fr auto auto;
+  padding: 12px 20px; gap: 16px; align-items: center;
+  border-bottom: 1px solid var(--bdr);
+  transition: background .2s;
+}
+.mp-row:last-child { border: none; }
+.mp-row:hover { background: rgba(255,255,255,0.02); }
+.mp-name { font-size: 12px; font-weight: 600; color: var(--txt); letter-spacing: .3px; }
+.mp-price { font-family: var(--fm); font-size: 13px; font-weight: 700; color: var(--txt); text-align: right; }
+.mp-ch { font-family: var(--fm); font-size: 11px; text-align: right; min-width: 72px; }
+.mp-ch.up { color: var(--gain); }
+.mp-ch.dn { color: var(--loss); }
+
+/* ============================================================
+   SECTION COMMONS
+   ============================================================ */
+.section { padding: 80px 40px; max-width: 1400px; margin: 0 auto; }
+.section-sm { padding: 60px 40px; max-width: 1400px; margin: 0 auto; }
+.sec-eyebrow {
+  font-family: var(--fm); font-size: 10px; letter-spacing: 4px;
+  text-transform: uppercase; color: var(--cyan); margin-bottom: 10px;
+}
+.sec-title {
+  font-family: var(--fb); font-size: clamp(22px,3vw,36px);
+  font-weight: 700; color: var(--txt); line-height: 1.2;
+  margin-bottom: 12px;
+}
+.sec-sub { font-size: 14px; color: var(--txt2); line-height: 1.7; max-width: 560px; }
+.sec-header-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 32px; flex-wrap: wrap; gap: 16px;
+}
+.divider { height: 1px; background: var(--bdr); margin: 0; }
+
+/* ============================================================
+   MARKET SECTION (All Nifty Indices)
+   ============================================================ */
+.indices-full-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 2px;
+}
+.idx-card {
+  background: var(--surface); border: 1px solid var(--bdr);
+  padding: 20px 18px; position: relative; overflow: hidden;
+  transition: background .3s, transform .3s, box-shadow .3s;
+  cursor: default;
+}
+.idx-card:hover { background: var(--surface2); transform: translateY(-3px); }
+.idx-card.up::after { content:''; position: absolute; top:0; left:0; right:0; height:2px; background: var(--gain); opacity:.5; }
+.idx-card.dn::after { content:''; position: absolute; top:0; left:0; right:0; height:2px; background: var(--loss); opacity:.5; }
+.idx-card.up:hover { box-shadow: var(--glow-g); }
+.idx-card.dn:hover { box-shadow: var(--glow-r); }
+.idx-name { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--txt3); margin-bottom: 8px; font-weight: 600; }
+.idx-price { font-family: var(--fm); font-size: 18px; font-weight: 700; color: var(--txt); margin-bottom: 5px; }
+.idx-chg { font-family: var(--fm); font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.idx-chg.up { color: var(--gain); }
+.idx-chg.dn { color: var(--loss); }
+
+/* ============================================================
+   GAINERS / LOSERS
+   ============================================================ */
+.gl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.gl-table { background: var(--surface); border: 1px solid var(--bdr); }
+.gl-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; border-bottom: 1px solid var(--bdr);
+  background: rgba(255,255,255,0.015);
+}
+.gl-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--txt2); }
+.gl-badge {
+  font-family: var(--fm); font-size: 9px; padding: 3px 8px;
+  border-radius: 1px; text-transform: uppercase; letter-spacing: .5px;
+}
+.gl-badge.g { background: rgba(0,200,122,0.12); color: var(--gain); border: 1px solid rgba(0,200,122,0.2); }
+.gl-badge.r { background: rgba(232,54,77,0.12); color: var(--loss); border: 1px solid rgba(232,54,77,0.2); }
+.gl-col-heads {
+  display: grid; grid-template-columns: 1fr 100px 70px;
+  padding: 8px 20px; border-bottom: 1px solid var(--bdr);
+  font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--txt3);
+}
+.gl-row {
+  display: grid; grid-template-columns: 1fr 100px 70px;
+  padding: 13px 20px; border-bottom: 1px solid var(--bdr);
+  align-items: center; transition: background .2s;
+}
+.gl-row:last-child { border: none; }
+.gl-row:hover { background: rgba(255,255,255,0.02); }
+.gl-sym { font-family: var(--fb); font-size: 12px; font-weight: 700; color: var(--txt); }
+.gl-co { font-size: 10px; color: var(--txt3); margin-top: 2px; }
+.gl-price { font-family: var(--fm); font-size: 13px; font-weight: 700; text-align: right; color: var(--txt); }
+.gl-pct { font-family: var(--fm); font-size: 11px; text-align: right; font-weight: 700; }
+.gl-pct.up { color: var(--gain); }
+.gl-pct.dn { color: var(--loss); }
+.flash-up { animation: fu .4s ease; }
+.flash-dn { animation: fd .4s ease; }
+@keyframes fu { 50% { color: var(--gain); } }
+@keyframes fd { 50% { color: var(--loss); } }
+
+/* ============================================================
+   STOCK CALLS
+   ============================================================ */
+.calls-filter { display: flex; gap: 6px; margin-bottom: 24px; flex-wrap: wrap; }
+.cf {
+  padding: 6px 16px; border-radius: 1px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px; cursor: pointer;
+  border: 1px solid var(--bdr); background: transparent; color: var(--txt2);
+  transition: all .25s;
+}
+.cf.act { background: rgba(64,128,255,0.12); color: var(--cyan); border-color: rgba(64,128,255,0.3); }
+.calls-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 16px; }
+.call-card {
+  background: var(--surface); border: 1px solid var(--bdr);
+  position: relative; overflow: hidden; transition: transform .3s, box-shadow .3s;
+}
+.call-card:hover { transform: translateY(-3px); }
+.call-card.buy:hover { box-shadow: var(--glow-g); }
+.call-card.sell:hover { box-shadow: var(--glow-r); }
+.call-card .top-bar { height: 3px; }
+.call-card.buy .top-bar { background: var(--gain); }
+.call-card.sell .top-bar { background: var(--loss); }
+.call-body { padding: 20px; }
+.call-meta { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.call-sym { font-family: var(--fb); font-size: 15px; font-weight: 700; color: var(--txt); }
+.call-xch { font-size: 10px; color: var(--txt3); text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
+.sig-pill {
+  padding: 4px 12px; border-radius: 1px;
+  font-family: var(--fm); font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.sig-pill.buy { background: rgba(0,200,122,0.12); color: var(--gain); border: 1px solid rgba(0,200,122,0.25); }
+.sig-pill.sell { background: rgba(232,54,77,0.12); color: var(--loss); border: 1px solid rgba(232,54,77,0.25); }
+.call-levels { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; border: 1px solid var(--bdr); }
+.cl-box { padding: 10px 12px; background: rgba(0,0,0,0.25); text-align: center; }
+.cl-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--txt3); margin-bottom: 5px; }
+.cl-val { font-family: var(--fm); font-size: 13px; font-weight: 700; }
+.cl-box.entry .cl-val { color: var(--cyan); }
+.cl-box.target .cl-val { color: var(--gain); }
+.cl-box.sl .cl-val { color: var(--loss); }
+.call-footer { padding: 10px 20px; border-top: 1px solid var(--bdr); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,.15); }
+.call-date { font-family: var(--fm); font-size: 10px; color: var(--txt3); }
+.call-status { font-family: var(--fm); font-size: 9px; padding: 2px 7px; border-radius: 1px; text-transform: uppercase; letter-spacing: 1px; }
+.call-status.active { background: rgba(0,200,122,0.1); color: var(--gain); border: 1px solid rgba(0,200,122,0.2); }
+.call-status.hit { background: rgba(64,128,255,0.1); color: var(--blue2); border: 1px solid rgba(64,128,255,0.2); }
+.call-status.sl { background: rgba(232,54,77,0.1); color: var(--loss); border: 1px solid rgba(232,54,77,0.2); }
+/* Lock overlay */
+.call-lock {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(5,12,26,0.02) 0%, rgba(5,12,26,0.85) 35%, rgba(5,12,26,0.98) 60%);
+  backdrop-filter: blur(3px);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 20px; gap: 8px;
+}
+.lock-ico { font-size: 22px; animation: lockWobble 4s ease infinite; }
+@keyframes lockWobble { 0%,85%,100%{transform:none} 88%{transform:rotate(-8deg)} 92%{transform:rotate(8deg)} 96%{transform:rotate(-4deg)} }
+.lock-txt { font-size: 12px; color: var(--txt2); text-align: center; }
+.btn-unlock {
+  padding: 8px 20px; background: var(--blue); color: #fff;
+  border: none; border-radius: var(--r); font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px; cursor: pointer;
+  transition: all .3s; animation: pulseGlow 2.5s ease infinite;
+}
+@keyframes pulseGlow { 0%,100%{box-shadow:0 0 10px rgba(21,87,255,.3)} 50%{box-shadow:0 0 25px rgba(21,87,255,.6)} }
+.btn-unlock:hover { transform: translateY(-2px); background: var(--blue2); }
+
+/* ============================================================
+   EDUCATION / COURSES
+   ============================================================ */
+.courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 16px; }
+.course-card {
+  background: var(--surface); border: 1px solid var(--bdr);
+  overflow: hidden; transition: all .3s;
+}
+.course-card:hover { transform: translateY(-4px); box-shadow: var(--glow-b); border-color: var(--bdr2); }
+.course-thumb {
+  height: 140px; display: flex; align-items: center; justify-content: center;
+  font-size: 48px; position: relative; overflow: hidden;
+}
+.course-thumb::before {
+  content: ''; position: absolute; inset: 0;
+}
+.ct-blue::before { background: linear-gradient(135deg, rgba(21,87,255,0.3), rgba(0,207,255,0.2)); }
+.ct-green::before { background: linear-gradient(135deg, rgba(0,200,122,0.25), rgba(21,87,255,0.15)); }
+.ct-red::before { background: linear-gradient(135deg, rgba(232,54,77,0.25), rgba(21,87,255,0.1)); }
+.ct-purple::before { background: linear-gradient(135deg, rgba(112,64,255,0.3), rgba(21,87,255,0.15)); }
+.course-body { padding: 20px; }
+.course-cat {
+  font-family: var(--fm); font-size: 9px; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--cyan); margin-bottom: 8px;
+}
+.course-title { font-size: 15px; font-weight: 700; color: var(--txt); margin-bottom: 8px; line-height: 1.4; }
+.course-desc { font-size: 12px; color: var(--txt2); line-height: 1.6; margin-bottom: 16px; }
+.course-meta { display: flex; align-items: center; justify-content: space-between; }
+.course-badge {
+  font-family: var(--fm); font-size: 9px; padding: 3px 8px;
+  border-radius: 1px; text-transform: uppercase; letter-spacing: 1px;
+}
+.cb-free { background: rgba(0,200,122,0.1); color: var(--gain); border: 1px solid rgba(0,200,122,0.2); }
+.cb-premium { background: rgba(255,181,71,0.1); color: var(--warn); border: 1px solid rgba(255,181,71,0.2); }
+.btn-course {
+  padding: 6px 14px; border-radius: var(--r);
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  border: 1px solid var(--bdr2); background: transparent; color: var(--blue2);
+  transition: all .25s; cursor: pointer;
+}
+.btn-course:hover { background: rgba(21,87,255,0.12); }
+.resource-list { display: flex; flex-direction: column; gap: 2px; margin-top: 24px; }
+.resource-row {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 20px; background: var(--surface); border: 1px solid var(--bdr);
+  transition: background .2s, border-color .2s; cursor: pointer;
+}
+.resource-row:hover { background: var(--surface2); border-color: var(--bdr2); }
+.res-icon { font-size: 20px; flex-shrink: 0; width: 32px; text-align: center; }
+.res-info { flex: 1; }
+.res-title { font-size: 13px; font-weight: 600; color: var(--txt); }
+.res-sub { font-size: 11px; color: var(--txt3); margin-top: 2px; }
+.res-badge { margin-left: auto; }
+.res-lock { color: var(--txt3); font-size: 14px; margin-left: 8px; }
+
+/* ============================================================
+   PRICING
+   ============================================================ */
+.pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; }
+.plan-card {
+  background: var(--surface); border: 1px solid var(--bdr);
+  padding: 36px 28px; position: relative; overflow: hidden;
+  transition: transform .3s;
+}
+.plan-card:hover { transform: translateY(-4px); }
+.plan-card.featured { background: var(--surface2); border-color: rgba(64,128,255,0.35); box-shadow: var(--glow-b); }
+.plan-pop {
+  position: absolute; top: 0; right: 0;
+  background: var(--blue); color: #fff; padding: 5px 14px;
+  font-family: var(--fm); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+}
+.plan-name { font-family: var(--fb); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--txt2); margin-bottom: 20px; }
+.plan-price { font-family: var(--fb); font-size: 44px; font-weight: 900; color: var(--txt); line-height: 1; }
+.plan-price sub { font-size: 18px; vertical-align: baseline; color: var(--txt2); }
+.plan-period { font-size: 12px; color: var(--txt3); margin-top: 4px; margin-bottom: 28px; letter-spacing: 1px; text-transform: uppercase; }
+.plan-divider { height: 1px; background: var(--bdr); margin-bottom: 24px; }
+.plan-features { list-style: none; margin-bottom: 28px; }
+.plan-features li {
+  padding: 9px 0; font-size: 13px; color: var(--txt2);
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--bdr);
+}
+.plan-features li:last-child { border: none; }
+.plan-features li::before { content: '—'; color: var(--txt3); font-size: 10px; flex-shrink: 0; }
+.plan-features li.has::before { content: '✓'; color: var(--gain); font-weight: 700; }
+.btn-plan {
+  width: 100%; padding: 13px; border-radius: var(--r);
+  font-family: var(--fn); font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 2px; cursor: pointer;
+  border: 1px solid var(--bdr2); background: transparent; color: var(--blue2);
+  transition: all .3s;
+}
+.btn-plan:hover, .plan-card.featured .btn-plan {
+  background: var(--blue); color: #fff; border-color: var(--blue);
+  box-shadow: 0 8px 30px rgba(21,87,255,.4); transform: translateY(-1px);
+}
+.plan-card.featured .btn-plan { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* ============================================================
+   AUTH MODAL
+   ============================================================ */
+#AUTH-OVERLAY {
+  display: none; position: fixed; inset: 0; z-index: 9000;
+  background: rgba(5,12,26,0.88); backdrop-filter: blur(20px);
+  align-items: center; justify-content: center;
+}
+#AUTH-OVERLAY.show { display: flex; animation: fadeModal .3s; }
+@keyframes fadeModal { from { opacity: 0; } to { opacity: 1; } }
+.auth-box {
+  background: var(--ink2); border: 1px solid var(--bdr);
+  width: 420px; max-width: calc(100vw - 40px); position: relative;
+  animation: slideModal .4s var(--ease);
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+}
+@keyframes slideModal { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.auth-head {
+  padding: 24px 28px 0; border-bottom: 1px solid var(--bdr); margin-bottom: 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.auth-brand { font-family: var(--fb); font-size: 11px; color: var(--cyan); letter-spacing: 2px; }
+.auth-close {
+  width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--txt3); font-size: 18px; transition: color .2s;
+}
+.auth-close:hover { color: var(--txt); }
+.auth-tabs { display: flex; border-bottom: 1px solid var(--bdr); }
+.at { flex: 1; padding: 14px 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--txt3); cursor: pointer; text-align: center; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .2s; }
+.at.act { color: var(--cyan); border-color: var(--cyan); }
+.auth-form { padding: 28px; }
+.fg { margin-bottom: 18px; }
+.fg label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--txt3); margin-bottom: 7px; }
+.fg input {
+  width: 100%; padding: 11px 14px; background: rgba(255,255,255,0.03);
+  border: 1px solid var(--bdr); color: var(--txt); font-family: var(--fn);
+  font-size: 14px; outline: none; transition: border .25s, box-shadow .25s;
+  border-radius: var(--r);
+}
+.fg input:focus { border-color: rgba(64,128,255,0.5); box-shadow: 0 0 0 3px rgba(21,87,255,0.1); }
+.btn-auth-submit {
+  width: 100%; padding: 13px; background: var(--blue); color: #fff;
+  border: none; border-radius: var(--r); font-family: var(--fn);
+  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+  cursor: pointer; transition: all .3s; margin-top: 4px; position: relative; overflow: hidden;
+}
+.btn-auth-submit:hover { background: var(--blue2); box-shadow: 0 8px 30px rgba(21,87,255,.4); transform: translateY(-1px); }
+.auth-footer { padding: 0 28px 24px; text-align: center; font-size: 12px; color: var(--txt3); }
+.auth-footer span { color: var(--cyan); cursor: pointer; }
+.btn-guest {
+  width: 100%; padding: 11px; background: transparent;
+  border: 1px solid var(--bdr); color: var(--txt2); border-radius: var(--r);
+  font-family: var(--fn); font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.5px; cursor: pointer;
+  transition: all .25s; margin-top: 8px;
+}
+.btn-guest:hover { border-color: var(--bdr2); color: var(--txt); }
+
+/* ============================================================
+   CONNECT SECTION
+   ============================================================ */
+.connect-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; max-width: 900px; }
+.cc {
+  background: var(--surface); border: 1px solid var(--bdr);
+  padding: 32px 24px; display: flex; flex-direction: column; align-items: center;
+  gap: 14px; cursor: pointer; transition: all .3s; text-align: center;
+}
+.cc:hover { background: var(--surface2); transform: translateY(-4px); border-color: var(--bdr2); box-shadow: var(--glow-b); }
+.cc-logo { width: 44px; height: 44px; }
+.cc-name { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--txt); }
+.cc-sub { font-family: var(--fm); font-size: 10px; color: var(--txt3); }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+#TOAST {
+  position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+  background: var(--ink2); border: 1px solid var(--bdr2);
+  padding: 13px 18px; border-radius: var(--r);
+  backdrop-filter: blur(20px); display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--txt); min-width: 220px;
+  transform: translateY(80px); opacity: 0;
+  transition: all .4s var(--ease);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+#TOAST.show { transform: none; opacity: 1; }
+#TOAST.ok { border-color: rgba(0,200,122,0.4); }
+#TOAST.err { border-color: rgba(232,54,77,0.4); }
+.toast-ico { font-size: 16px; }
+
+/* ============================================================
+   DISCLAIMER
+   ============================================================ */
+.disclaimer-box {
+  background: rgba(255,181,71,0.04); border: 1px solid rgba(255,181,71,0.18);
+  padding: 24px 28px; margin: 0 0 0; font-size: 12px;
+  color: rgba(255,181,71,0.7); line-height: 1.8;
+}
+.disclaimer-box strong { color: var(--warn); font-weight: 700; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  border-top: 1px solid var(--bdr); padding: 40px;
+  background: rgba(5,12,26,0.98);
+}
+.footer-top {
+  display: grid; grid-template-columns: 280px 1fr; gap: 60px;
+  max-width: 1400px; margin: 0 auto 32px;
+}
+.footer-brand { font-family: var(--fb); font-size: 13px; font-weight: 900; color: var(--txt); letter-spacing: 2px; margin-bottom: 12px; }
+.footer-tagline { font-size: 12px; color: var(--txt3); line-height: 1.7; }
+.footer-links-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; }
+.fl-head { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--txt3); margin-bottom: 14px; }
+.fl-link { font-size: 12px; color: var(--txt2); margin-bottom: 8px; cursor: pointer; transition: color .2s; display: block; }
+.fl-link:hover { color: var(--txt); }
+.footer-bottom {
+  max-width: 1400px; margin: 0 auto; padding-top: 24px;
+  border-top: 1px solid var(--bdr);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: var(--txt3); flex-wrap: wrap; gap: 12px;
+}
+.footer-sebi { color: rgba(255,181,71,0.6); font-style: italic; }
+
+/* ============================================================
+   CANDLE LOGIN ANIMATION
+   ============================================================ */
+#CCANVAS { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+/* ============================================================
+   MISC UTILS
+   ============================================================ */
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 1px; font-family: var(--fm); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
+.tag.live { background: rgba(0,200,122,0.1); color: var(--gain); border: 1px solid rgba(0,200,122,0.2); }
+.tag.closed { background: rgba(61,86,110,0.25); color: var(--txt3); border: 1px solid var(--bdr); }
+.blink-dot { width: 6px; height: 6px; border-radius: 50%; }
+.blink-dot.g { background: var(--gain); animation: blink 1.5s infinite; }
+.blink-dot.off { background: var(--txt3); }
+
+.scroll-x {
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  display: flex; gap: 12px; padding-bottom: 8px;
+}
+.scroll-x > * { scroll-snap-align: start; }
+
+@media (max-width: 768px) {
+  .hero { grid-template-columns: 1fr; padding: 40px 20px; }
+  .hero-right { display: none; }
+  .section { padding: 60px 20px; }
+  .section-sm { padding: 48px 20px; }
+  .gl-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
+  .footer-links-grid { grid-template-columns: 1fr 1fr; }
+  .connect-grid { grid-template-columns: repeat(2,1fr); }
+}
+
+/* PAGE-SPECIFIC OVERRIDES */
+#PG-CALLS .page-wrap,
+#PG-COURSES .page-wrap,
+#PG-PRICING .page-wrap,
+#PG-DASHBOARD .page-wrap {
+  min-height: calc(100vh - 92px);
+}
+</style>
+</head>
+<body>
+<!-- CURSOR -->
+<div id="CX"></div>
+<!-- CANDLE BG (login ambiance) -->
+<canvas id="CCANVAS"></canvas>
+
+<!-- ================================================================
+     NAVIGATION
+     ================================================================ -->
+<nav id="NAV">
+  <div class="nav-logo" onclick="nav('home')">PIPS BY FOREXX</div>
+  <div class="nav-links">
+    <span class="NL act" id="nl-home" onclick="nav('home')">Home</span>
+    <span class="NL" id="nl-market" onclick="nav('market')">Markets</span>
+    <span class="NL" id="nl-calls" onclick="nav('calls')">Stock Calls</span>
+    <span class="NL" id="nl-courses" onclick="nav('courses')">Education</span>
+    <span class="NL" id="nl-pricing" onclick="nav('pricing')">Pricing</span>
+  </div>
+  <div class="nav-right">
+    <div class="nav-market-pill">
+      <div id="nav-mdot"></div>
+      <span id="nav-mstatus">MARKET</span>
+    </div>
+    <div id="nav-guest-btns">
+      <button class="btn-sm ghost" onclick="openAuth('login')">Log In</button>
+      <button class="btn-sm solid" onclick="openAuth('signup')" style="margin-left:8px;">Join Free</button>
+    </div>
+    <div id="nav-user-area">
+      <span class="nav-uname" id="nav-uname">—</span>
+      <span class="nav-badge free" id="nav-tier">FREE</span>
+      <button class="btn-sm ghost" onclick="doLogout()" style="margin-left:4px;">Sign Out</button>
+    </div>
+    <div class="ham" onclick="toggleMob()" id="ham">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="MOB">
+  <span class="mob-link" onclick="nav('home');toggleMob()">Home</span>
+  <span class="mob-link" onclick="nav('market');toggleMob()">Markets</span>
+  <span class="mob-link" onclick="nav('calls');toggleMob()">Stock Calls</span>
+  <span class="mob-link" onclick="nav('courses');toggleMob()">Education</span>
+  <span class="mob-link" onclick="nav('pricing');toggleMob()">Pricing</span>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:20px;">
+    <button class="btn-lg outline" onclick="openAuth('login');toggleMob()">Log In</button>
+    <button class="btn-lg primary" onclick="openAuth('signup');toggleMob()">Join Free</button>
+  </div>
+</div>
+
+<!-- ================================================================
+     TICKER TAPE
+     ================================================================ -->
+<div id="TICKER"><div class="ticker-inner" id="TICKER-INNER"></div></div>
+
+<!-- ================================================================
+     PAGE: HOME
+     ================================================================ -->
+<div class="PG on" id="PG-HOME">
+  <div class="page-wrap">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-grid-bg"></div>
+      <div class="hero-left">
+        <div class="hero-label">India's Institutional Trading Platform</div>
+        <h1 class="hero-h1">Know Exactly<br>What to <em>Buy</em>.<br>What to <em>Sell</em>.</h1>
+        <p class="hero-p">Professional stock calls, curated for Indian retail traders. Free signals. Premium intelligence. Real education. No noise — only precision.</p>
+        <div class="hero-cta">
+          <button class="btn-lg primary" onclick="nav('calls')">View Stock Calls</button>
+          <button class="btn-lg outline" onclick="nav('courses')">Free Education →</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><div class="hstat-n" id="hs1">0</div><div class="hstat-l">Active Members</div></div>
+          <div class="hstat"><div class="hstat-n" id="hs2">0%</div><div class="hstat-l">Avg Win Rate</div></div>
+          <div class="hstat"><div class="hstat-n" id="hs3">0</div><div class="hstat-l">Calls Delivered</div></div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="market-panel">
+          <div class="mp-header">
+            <span class="mp-title">Key Indices</span>
+            <span class="mp-live"><div id="mp-live-dot"></div><span id="mp-live-txt">CLOSED</span></span>
+          </div>
+          <div id="hero-indices"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAINERS / LOSERS -->
+    <div class="section-sm">
+      <div class="sec-header-row">
+        <div>
+          <div class="sec-eyebrow">Live Market Movers</div>
+          <div class="sec-title" style="margin-bottom:0;">Today's Top Performers</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="tag" id="gl-tag"><span class="blink-dot off" id="gl-dot"></span>MARKET CLOSED</div>
+          <button class="btn-sm ghost" onclick="nav('market')">All Indices →</button>
+        </div>
+      </div>
+      <div class="gl-grid">
+        <div class="gl-table">
+          <div class="gl-head">
+            <span class="gl-title">🔼 Top 5 Gainers</span>
+            <span class="gl-badge g">NSE</span>
+          </div>
+          <div class="gl-col-heads"><span>Company</span><span style="text-align:right">Price (₹)</span><span style="text-align:right">Chg%</span></div>
+          <div id="GAINERS"></div>
+        </div>
+        <div class="gl-table">
+          <div class="gl-head">
+            <span class="gl-title">🔽 Top 5 Losers</span>
+            <span class="gl-badge r">NSE</span>
+          </div>
+          <div class="gl-col-heads"><span>Company</span><span style="text-align:right">Price (₹)</span><span style="text-align:right">Chg%</span></div>
+          <div id="LOSERS"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FREE CALLS PREVIEW -->
+    <div class="section-sm" style="padding-top:0">
+      <div class="sec-header-row">
+        <div>
+          <div class="sec-eyebrow">Stock Calls</div>
+          <div class="sec-title" style="margin-bottom:0;">Today's Recommendations</div>
+        </div>
+        <button class="btn-sm solid" onclick="nav('calls')">All Calls →</button>
+      </div>
+      <div class="calls-grid" id="HOME-CALLS"></div>
+    </div>
+
+    <!-- CONNECT -->
+    <div class="section-sm" id="CONNECT">
+      <div class="sec-header-row">
+        <div>
+          <div class="sec-eyebrow">Connect With Us</div>
+          <div class="sec-title" style="margin-bottom:0;">Follow the Signal</div>
+        </div>
+      </div>
+      <div class="connect-grid">
+        <div class="cc" onclick="window.open('https://instagram.com/pipsbyforexx','_blank')">
+          <svg class="cc-logo" viewBox="0 0 48 48"><defs><radialGradient id="ig_g" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#ffd600"/><stop offset="25%" stop-color="#ff7a00"/><stop offset="50%" stop-color="#ff0069"/><stop offset="75%" stop-color="#d300c5"/><stop offset="100%" stop-color="#7638fa"/></radialGradient></defs><rect x="2" y="2" width="44" height="44" rx="12" fill="url(#ig_g)"/><rect x="10" y="10" width="28" height="28" rx="8" stroke="white" stroke-width="2.5" fill="none"/><circle cx="24" cy="24" r="7" stroke="white" stroke-width="2.5" fill="none"/><circle cx="33" cy="15" r="2" fill="white"/></svg>
+          <div class="cc-name">Instagram</div>
+          <div class="cc-sub">@pipsbyforexx</div>
+        </div>
+        <div class="cc" onclick="window.open('https://t.me/pipsbyforexx','_blank')">
+          <svg class="cc-logo" viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="12" fill="#229ED9"/><path d="M10 23.5L37 12L30 37L21 29L31 19L19 27.5L10 23.5Z" fill="white"/><path d="M21 29L22.5 35L26 31" fill="#1a8abf"/></svg>
+          <div class="cc-name">Telegram</div>
+          <div class="cc-sub">@pipsbyforexx</div>
+        </div>
+        <div class="cc" onclick="window.open('https://wa.me/919999999999','_blank')">
+          <svg class="cc-logo" viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="12" fill="#25D366"/><path d="M34 14C31.4 11.4 28 10 24.3 10C16.6 10 10.4 16.2 10.4 23.9C10.4 26.4 11.1 28.8 12.4 30.9L10 38L17.3 35.6C19.3 36.8 21.8 37.5 24.3 37.5C32 37.5 38 31.3 38 23.6C38 19.9 36.6 16.6 34 14ZM24.3 35.1C22 35.1 19.8 34.5 17.9 33.3L17.4 33L13 34.3L14.3 30L14 29.5C12.7 27.5 12 25.2 12 22.8C12 17.2 17.1 12.5 23.2 12.5C26.1 12.5 28.8 13.6 30.8 15.6C32.8 17.6 34 20.3 34 23.2C34 29.2 29.2 35.1 24.3 35.1ZM29.1 26.4C28.8 26.2 27.2 25.4 26.9 25.3C26.6 25.2 26.3 25.1 26.1 25.4C25.9 25.7 25.2 26.5 25 26.7C24.8 26.9 24.6 26.9 24.3 26.8C22.6 26 21.4 25.3 20.2 23.4C19.9 22.9 20.5 22.9 21 22C21.1 21.8 21 21.6 20.9 21.4C20.8 21.2 20.3 19.5 20 18.8C19.7 18.2 19.4 18.3 19.2 18.3C19 18.3 18.8 18.3 18.5 18.3C18.2 18.3 17.8 18.4 17.5 18.8C17.2 19.1 16.4 19.9 16.4 21.6C16.4 23.3 17.5 24.9 17.7 25.2C17.9 25.5 20.2 29.1 23.8 30.6C26.2 31.6 27.2 31.7 28.4 31.5C29.1 31.3 30.5 30.6 30.8 29.8C31.1 29 31.1 28.3 31 28.2C30.9 28 30.5 27.9 29.1 26.4Z" fill="white"/></svg>
+          <div class="cc-name">WhatsApp</div>
+          <div class="cc-sub">Trading Community</div>
+        </div>
+        <div class="cc" onclick="window.open('mailto:pipsbyforexx@gmail.com')">
+          <svg class="cc-logo" viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="12" fill="#1557FF"/><rect x="9" y="15" width="30" height="20" rx="2" stroke="white" stroke-width="2" fill="none"/><path d="M9 18L24 28L39 18" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="cc-name">Email</div>
+          <div class="cc-sub">pipsbyforexx@gmail.com</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="section-sm" style="padding-top:0">
+      <div class="disclaimer-box">
+        <strong>⚠ IMPORTANT DISCLAIMER —</strong> Pips By Forexx is an educational and informational platform. We are <strong>NOT registered with SEBI</strong> as an investment advisor or research analyst. All stock calls, recommendations, and market views published on this platform are for <strong>educational and informational purposes only</strong> and do not constitute financial, investment, or trading advice. Trading in stocks, derivatives, and financial instruments involves substantial risk of loss. Past performance of calls is not indicative of future results. Users are solely responsible for their own investment decisions. Please consult a SEBI-registered financial advisor before making investment decisions. By using this platform, you acknowledge that Pips By Forexx bears no liability for any financial losses incurred.
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">PIPS BY FOREXX</div>
+        <div class="footer-tagline">India's institutional-grade stock intelligence platform. Education-first, precision-driven, trader-obsessed.</div>
+        <div style="margin-top:20px;display:flex;gap:10px;">
+          <span onclick="window.open('https://instagram.com/pipsbyforexx','_blank')" style="cursor:pointer;opacity:.6;transition:opacity .2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.6">
+            <svg width="20" height="20" viewBox="0 0 48 48"><defs><radialGradient id="ig_f" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#ffd600"/><stop offset="50%" stop-color="#ff0069"/><stop offset="100%" stop-color="#7638fa"/></radialGradient></defs><rect x="2" y="2" width="44" height="44" rx="10" fill="url(#ig_f)"/><rect x="11" y="11" width="26" height="26" rx="7" stroke="white" stroke-width="2" fill="none"/><circle cx="24" cy="24" r="6" stroke="white" stroke-width="2" fill="none"/><circle cx="32.5" cy="15.5" r="1.8" fill="white"/></svg>
+          </span>
+          <span onclick="window.open('https://t.me/pipsbyforexx','_blank')" style="cursor:pointer;opacity:.6;transition:opacity .2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.6">
+            <svg width="20" height="20" viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="10" fill="#229ED9"/><path d="M10 23.5L37 12L30 37L21 29L31 19L19 27.5L10 23.5Z" fill="white"/></svg>
+          </span>
+        </div>
+      </div>
+      <div class="footer-links-grid">
+        <div>
+          <div class="fl-head">Platform</div>
+          <a class="fl-link" onclick="nav('calls')">Stock Calls</a>
+          <a class="fl-link" onclick="nav('market')">Live Markets</a>
+          <a class="fl-link" onclick="nav('courses')">Education</a>
+          <a class="fl-link" onclick="nav('pricing')">Pricing</a>
+        </div>
+        <div>
+          <div class="fl-head">Learn</div>
+          <a class="fl-link">Candlestick Patterns</a>
+          <a class="fl-link">Technical Analysis</a>
+          <a class="fl-link">Risk Management</a>
+          <a class="fl-link">Chart Reading</a>
+        </div>
+        <div>
+          <div class="fl-head">Legal</div>
+          <a class="fl-link" onclick="scrollDisclaimer()">Disclaimer</a>
+          <a class="fl-link">Privacy Policy</a>
+          <a class="fl-link">Terms of Use</a>
+          <a class="fl-link" onclick="window.open('mailto:pipsbyforexx@gmail.com')">Contact</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Pips By Forexx. All rights reserved.</span>
+      <span class="footer-sebi">Not SEBI Registered · Educational Platform Only · Trade at your own risk</span>
+      <span>Market data is indicative only.</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ================================================================
+     PAGE: MARKETS (All Nifty Indices)
+     ================================================================ -->
+<div class="PG" id="PG-MARKET">
+  <div class="page-wrap">
+    <div class="section">
+      <div class="sec-header-row" style="margin-bottom:40px;">
+        <div>
+          <div class="sec-eyebrow">NSE · BSE</div>
+          <div class="sec-title">All Nifty Indices</div>
+          <div class="sec-sub">Live index data across all NSE sectors and segments. Data updates every 5 seconds during market hours.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="tag" id="mkt-tag"><span class="blink-dot off" id="mkt-dot"></span><span id="mkt-tag-txt">MARKET CLOSED</span></div>
+          <div style="font-family:var(--fm);font-size:11px;color:var(--txt3)" id="mkt-time"></div>
+        </div>
+      </div>
+
+      <!-- Broad Market -->
+      <div style="margin-bottom:10px;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--txt3);padding:0 0 8px;border-bottom:1px solid var(--bdr);">Broad Market</div>
+      <div class="indices-full-grid" id="IDX-BROAD" style="margin-bottom:32px;"></div>
+
+      <!-- Sectoral -->
+      <div style="margin-bottom:10px;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--txt3);padding:8px 0;border-bottom:1px solid var(--bdr);margin-top:12px;">Sectoral Indices</div>
+      <div class="indices-full-grid" id="IDX-SECTOR" style="margin-bottom:32px;"></div>
+
+      <!-- Thematic -->
+      <div style="margin-bottom:10px;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--txt3);padding:8px 0;border-bottom:1px solid var(--bdr);margin-top:12px;">Cap-Based Indices</div>
+      <div class="indices-full-grid" id="IDX-CAP"></div>
+    </div>
+
+    <!-- Gainers/Losers full -->
+    <div class="section" style="padding-top:0">
+      <div class="sec-header-row">
+        <div>
+          <div class="sec-eyebrow">NSE Equity</div>
+          <div class="sec-title" style="margin-bottom:0;">Today's Movers</div>
+        </div>
+        <div class="tag" id="gl-tag2"><span class="blink-dot off" id="gl-dot2"></span>MARKET CLOSED</div>
+      </div>
+      <div class="gl-grid">
+        <div class="gl-table">
+          <div class="gl-head"><span class="gl-title">🔼 Top 5 Gainers</span><span class="gl-badge g">NSE</span></div>
+          <div class="gl-col-heads"><span>Company</span><span style="text-align:right">Price (₹)</span><span style="text-align:right">Chg%</span></div>
+          <div id="GAINERS2"></div>
+        </div>
+        <div class="gl-table">
+          <div class="gl-head"><span class="gl-title">🔽 Top 5 Losers</span><span class="gl-badge r">NSE</span></div>
+          <div class="gl-col-heads"><span>Company</span><span style="text-align:right">Price (₹)</span><span style="text-align:right">Chg%</span></div>
+          <div id="LOSERS2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer style="border-top:1px solid var(--bdr);padding:24px 40px;text-align:center;font-size:11px;color:var(--txt3);">
+    © 2025 Pips By Forexx · <span style="color:rgba(255,181,71,.6);">Not SEBI Registered · Educational Only</span>
+  </footer>
+</div>
+
+<!-- ================================================================
+     PAGE: STOCK CALLS
+     ================================================================ -->
+<div class="PG" id="PG-CALLS">
+  <div class="page-wrap">
+    <div class="section">
+      <div class="sec-header-row" style="margin-bottom:12px;">
+        <div>
+          <div class="sec-eyebrow">Research & Calls</div>
+          <div class="sec-title">Stock Recommendations</div>
+          <div class="sec-sub">Precision entry, stop loss, and target levels. Free calls visible to all. Premium calls require membership.</div>
+        </div>
+      </div>
+      <!-- Access notice -->
+      <div id="calls-access-notice" style="background:rgba(0,207,255,0.05);border:1px solid rgba(0,207,255,0.18);padding:14px 20px;margin-bottom:24px;font-size:13px;color:var(--txt2);display:flex;align-items:center;gap:12px;">
+        <span style="font-size:18px;">ℹ️</span>
+        <span>You are viewing as <strong id="access-label" style="color:var(--cyan);">Guest</strong>. Free calls are visible. <span style="color:var(--cyan);cursor:pointer;" onclick="openAuth('signup')">Sign up</span> or <span style="color:var(--cyan);cursor:pointer;" onclick="nav('pricing')">upgrade to Premium</span> to unlock all calls.</span>
+      </div>
+      <div class="calls-filter">
+        <button class="cf act" onclick="filterCalls('all',this)">All Calls</button>
+        <button class="cf" onclick="filterCalls('buy',this)">Buy</button>
+        <button class="cf" onclick="filterCalls('sell',this)">Sell</button>
+        <button class="cf" onclick="filterCalls('active',this)">Active</button>
+        <button class="cf" onclick="filterCalls('hit',this)">Target Hit ✓</button>
+      </div>
+      <div class="calls-grid" id="ALL-CALLS"></div>
+    </div>
+  </div>
+  <footer style="border-top:1px solid var(--bdr);padding:24px 40px;text-align:center;font-size:11px;color:var(--txt3);">
+    © 2025 Pips By Forexx · <span style="color:rgba(255,181,71,.6);">Not SEBI Registered · For Educational Purposes Only</span>
+  </footer>
+</div>
+
+<!-- ================================================================
+     PAGE: EDUCATION / COURSES
+     ================================================================ -->
+<div class="PG" id="PG-COURSES">
+  <div class="page-wrap">
+    <div class="section">
+      <div class="sec-header-row" style="margin-bottom:40px;">
+        <div>
+          <div class="sec-eyebrow">Trading Education</div>
+          <div class="sec-title">Learn to Trade. Properly.</div>
+          <div class="sec-sub">From candlestick basics to advanced options strategies. Structured learning by a real practitioner — not a classroom theorist.</div>
+        </div>
+      </div>
+
+      <!-- COURSES -->
+      <div class="sec-eyebrow" style="margin-bottom:16px;">Courses</div>
+      <div class="courses-grid" id="COURSES-GRID"></div>
+
+      <!-- RESOURCES / PDFs -->
+      <div style="margin-top:48px;">
+        <div class="sec-header-row" style="margin-bottom:16px;">
+          <div>
+            <div class="sec-eyebrow">Learning Resources</div>
+            <div class="sec-title" style="margin-bottom:0;font-size:22px;">PDFs & Chart Guides</div>
+          </div>
+        </div>
+        <div class="resource-list" id="RESOURCES"></div>
+      </div>
+    </div>
+  </div>
+  <footer style="border-top:1px solid var(--bdr);padding:24px 40px;text-align:center;font-size:11px;color:var(--txt3);">
+    © 2025 Pips By Forexx · All educational content is for learning purposes only
+  </footer>
+</div>
+
+<!-- ================================================================
+     PAGE: PRICING
+     ================================================================ -->
+<div class="PG" id="PG-PRICING">
+  <div class="page-wrap">
+    <div class="section">
+      <div style="text-align:center;margin-bottom:52px;">
+        <div class="sec-eyebrow" style="justify-content:center;display:block;text-align:center;">Membership</div>
+        <div class="sec-title" style="text-align:center;font-size:clamp(28px,4vw,44px);margin-bottom:12px;">Simple, Transparent Pricing</div>
+        <div class="sec-sub" style="margin:0 auto;text-align:center;">No hidden charges. Cancel anytime. Powered by Razorpay — India's most trusted payment gateway.</div>
+      </div>
+      <div class="pricing-grid" id="PRICING-GRID"></div>
+      <div style="margin-top:40px;text-align:center;font-size:12px;color:var(--txt3);">
+        🔒 All payments secured by <strong style="color:var(--txt2)">Razorpay</strong> · UPI, Cards, Net Banking, Wallets accepted ·
+        <span style="color:var(--cyan);cursor:pointer;" onclick="window.open('mailto:pipsbyforexx@gmail.com')">Need help?</span>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="section" style="padding-top:0;">
+      <div class="sec-eyebrow" style="margin-bottom:16px;">FAQs</div>
+      <div id="FAQ" style="display:flex;flex-direction:column;gap:2px;"></div>
+    </div>
+  </div>
+  <footer style="border-top:1px solid var(--bdr);padding:24px 40px;text-align:center;font-size:11px;color:var(--txt3);">
+    © 2025 Pips By Forexx · <span style="color:rgba(255,181,71,.6);">Not SEBI Registered · Educational Platform Only</span>
+  </footer>
+</div>
+
+<!-- ================================================================
+     AUTH MODAL
+     ================================================================ -->
+<div id="AUTH-OVERLAY" onclick="overlayClose(event)">
+  <div class="auth-box">
+    <div class="auth-head">
+      <div class="auth-brand">PIPS BY FOREXX</div>
+      <div class="auth-close" onclick="closeAuth()">✕</div>
+    </div>
+    <div class="auth-tabs">
+      <div class="at act" id="tab-login" onclick="switchTab('login')">Sign In</div>
+      <div class="at" id="tab-signup" onclick="switchTab('signup')">Create Account</div>
+    </div>
+    <div class="auth-form" id="FORM-LOGIN">
+      <div class="fg"><label>Email Address</label><input type="email" id="li-email" placeholder="you@example.com"></div>
+      <div class="fg"><label>Password</label><input type="password" id="li-pass" placeholder="Your password"></div>
+      <button class="btn-auth-submit" onclick="doLogin()">Sign In →</button>
+      <button class="btn-guest" onclick="doGuest()">Continue as Guest (Free Calls Only)</button>
+    </div>
+    <div class="auth-form" id="FORM-SIGNUP" style="display:none">
+      <div class="fg"><label>Full Name</label><input type="text" id="su-name" placeholder="Your name"></div>
+      <div class="fg"><label>Email Address</label><input type="email" id="su-email" placeholder="you@example.com"></div>
+      <div class="fg"><label>Mobile Number</label><input type="tel" id="su-phone" placeholder="+91 XXXXX XXXXX"></div>
+      <div class="fg"><label>Password</label><input type="password" id="su-pass" placeholder="Create password (min 8 chars)"></div>
+      <button class="btn-auth-submit" onclick="doSignup()">Create Free Account →</button>
+    </div>
+    <div class="auth-footer">
+      By continuing you agree to our <span>Terms</span> and <span>Privacy Policy</span>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="TOAST"><span class="toast-ico" id="T-ICO">✓</span><span id="T-MSG">Done</span></div>
+
+<!-- ================================================================
+     RAZORPAY SCRIPT (loaded on demand)
+     ================================================================ -->
+<script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
+
+<script>
+/* ============================================================
+   DATA LAYER
+   ============================================================ */
+const INDICES_BROAD = [
+  { id:'N50',  name:'NIFTY 50',       price:22456.80, chg:+0.34, amt:+75.90 },
+  { id:'NN50', name:'NIFTY NEXT 50',  price:57834.55, chg:-0.18, amt:-104.40 },
+  { id:'N100', name:'NIFTY 100',      price:23112.60, chg:+0.28, amt:+64.80 },
+  { id:'N200', name:'NIFTY 200',      price:12478.35, chg:+0.21, amt:+26.20 },
+  { id:'N500', name:'NIFTY 500',      price:20134.90, chg:+0.19, amt:+38.20 },
+];
+const INDICES_SECTOR = [
+  { id:'BNK', name:'BANK NIFTY',    price:48234.60, chg:+0.54, amt:+259.80 },
+  { id:'NIT', name:'NIFTY IT',      price:36567.80, chg:+1.12, amt:+404.90 },
+  { id:'NPH', name:'NIFTY PHARMA',  price:21345.60, chg:-0.45, amt:-96.80 },
+  { id:'NAU', name:'NIFTY AUTO',    price:23456.70, chg:+0.67, amt:+156.10 },
+  { id:'NFM', name:'NIFTY FMCG',    price:55678.90, chg:-0.22, amt:-122.60 },
+  { id:'NMT', name:'NIFTY METAL',   price:8234.50,  chg:+1.45, amt:+117.80 },
+  { id:'NEN', name:'NIFTY ENERGY',  price:40123.45, chg:+0.89, amt:+354.90 },
+  { id:'NRE', name:'NIFTY REALTY',  price:956.80,   chg:-0.78, amt:-7.50 },
+  { id:'NIN', name:'NIFTY INFRA',   price:8567.80,  chg:+0.33, amt:+28.10 },
+  { id:'NMND',name:'NIFTY MEDIA',   price:1789.40,  chg:-1.12, amt:-20.30 },
+];
+const INDICES_CAP = [
+  { id:'NMC', name:'NIFTY MIDCAP 50',    price:15678.90, chg:+0.43, amt:+67.30 },
+  { id:'NSC', name:'NIFTY SMALLCAP 50',  price:7234.50,  chg:-0.34, amt:-24.70 },
+  { id:'NMC1',name:'NIFTY MIDCAP 100',   price:51234.70, chg:+0.51, amt:+261.50 },
+  { id:'NSC1',name:'NIFTY SMALLCAP 100', price:18567.30, chg:-0.28, amt:-52.20 },
+  { id:'NMIC',name:'NIFTY MICROCAP 250', price:18234.60, chg:+0.38, amt:+69.10 },
+];
+const ALL_INDICES = [...INDICES_BROAD, ...INDICES_SECTOR, ...INDICES_CAP];
+
+const GAINERS_DATA = [
+  { sym:'IRFC',      name:'Indian Railway Finance Corp', price:172.30, chg:+4.82 },
+  { sym:'ADANIENT',  name:'Adani Enterprises Ltd',       price:2347.50,chg:+3.65 },
+  { sym:'COALINDIA', name:'Coal India Limited',          price:453.20, chg:+2.91 },
+  { sym:'ONGC',      name:'Oil & Natural Gas Corp',      price:267.80, chg:+2.44 },
+  { sym:'SBIN',      name:'State Bank of India',         price:824.60, chg:+1.98 },
+];
+const LOSERS_DATA = [
+  { sym:'WIPRO',      name:'Wipro Limited',           price:523.80,  chg:-2.87 },
+  { sym:'TATAMOTORS', name:'Tata Motors Limited',      price:712.35,  chg:-2.34 },
+  { sym:'HCLTECH',    name:'HCL Technologies Ltd',     price:1489.20, chg:-1.89 },
+  { sym:'BAJAJ-AUTO', name:'Bajaj Auto Limited',       price:9124.70, chg:-1.42 },
+  { sym:'MARUTI',     name:'Maruti Suzuki India Ltd',  price:11234.50,chg:-0.98 },
+];
+
+const CALLS_DATA = [
+  { id:1,  sym:'RELIANCE',  xch:'NSE',  sig:'buy',  entry:2850, sl:2780, target:2980, date:'26 Mar',  status:'active',  premium:false },
+  { id:2,  sym:'HDFCBANK',  xch:'NSE',  sig:'buy',  entry:1690, sl:1650, target:1780, date:'26 Mar',  status:'active',  premium:false },
+  { id:3,  sym:'TCS',       xch:'NSE',  sig:'sell', entry:3420, sl:3490, target:3280, date:'25 Mar',  status:'active',  premium:false },
+  { id:4,  sym:'INFY',      xch:'NSE',  sig:'buy',  entry:1570, sl:1530, target:1650, date:'26 Mar',  status:'active',  premium:true  },
+  { id:5,  sym:'ICICIBANK', xch:'NSE',  sig:'buy',  entry:1235, sl:1200, target:1310, date:'25 Mar',  status:'active',  premium:true  },
+  { id:6,  sym:'SBIN',      xch:'NSE',  sig:'sell', entry:825,  sl:855,  target:775,  date:'24 Mar',  status:'hit',     premium:true  },
+  { id:7,  sym:'BAJFINANCE',xch:'NSE',  sig:'buy',  entry:6780, sl:6600, target:7200, date:'24 Mar',  status:'active',  premium:true  },
+  { id:8,  sym:'NESTLEIND', xch:'NSE',  sig:'buy',  entry:2340, sl:2280, target:2450, date:'23 Mar',  status:'hit',     premium:true  },
+  { id:9,  sym:'AXISBANK',  xch:'NSE',  sig:'buy',  entry:1145, sl:1110, target:1210, date:'22 Mar',  status:'sl',      premium:true  },
+];
+
+const COURSES_DATA = [
+  { icon:'🕯️', color:'ct-blue',   cat:'Foundation',    title:'Candlestick Mastery',          desc:'Learn every major candlestick pattern with real chart examples. From Doji to Engulfing — understand what each candle tells you.', free:true,    chapters:8 },
+  { icon:'📊', color:'ct-green',  cat:'Technical',     title:'Technical Analysis 101',       desc:'Support, resistance, trendlines, volume analysis, and key chart patterns — everything a self-reliant trader needs.', free:true,    chapters:12 },
+  { icon:'🎯', color:'ct-red',    cat:'Risk',          title:'Risk Management & Position Sizing', desc:'Position sizing formulas, R:R ratios, max drawdown rules, and how professionals protect capital first.', free:false,   chapters:6  },
+  { icon:'📈', color:'ct-purple', cat:'Advanced',      title:'Chart Reading Masterclass',    desc:'Advanced chart patterns — head & shoulders, cup & handle, flags, wedges. Identify before the breakout.', free:false,   chapters:10 },
+  { icon:'🧠', color:'ct-blue',   cat:'Psychology',    title:'Trading Mindset',              desc:'Why 90% of traders lose. Emotional discipline, trading journals, how to develop process over outcome thinking.', free:true,    chapters:5  },
+  { icon:'⚡', color:'ct-green',  cat:'Premium',       title:'Options Basics for Stock Traders', desc:'CE, PE, strike selection, IV basics — everything an equity trader needs to understand options without complexity.', free:false,   chapters:9  },
+];
+const RESOURCES_DATA = [
+  { icon:'📄', title:'Candlestick Pattern Cheatsheet',    sub:'PDF · 2.4 MB · 24 patterns',   free:true  },
+  { icon:'📊', title:'Support & Resistance Drawing Guide',sub:'PDF · 1.8 MB · With charts',   free:true  },
+  { icon:'📋', title:'Trade Journal Template',            sub:'Excel · For tracking your trades',free:true  },
+  { icon:'📐', title:'Risk Calculator Spreadsheet',       sub:'Excel · Position sizing tool',  free:false },
+  { icon:'📄', title:'Advanced Chart Patterns PDF',       sub:'PDF · 5.1 MB · 18 patterns',   free:false },
+  { icon:'🎯', title:'My Personal Trading Checklist',     sub:'PDF · Entry/exit framework',    free:false },
+];
+const PLANS_DATA = [
+  {
+    name:'Free', price:'₹0', period:'Forever',
+    pop:false,
+    features:[
+      {t:'3 Free Stock Calls / month', has:true},
+      {t:'Top 5 Gainers & Losers', has:true},
+      {t:'All Nifty Indices', has:true},
+      {t:'Foundation Courses (3)', has:true},
+      {t:'PDF Cheatsheets (2)', has:true},
+      {t:'Premium Stock Calls', has:false},
+      {t:'All Courses & PDFs', has:false},
+      {t:'WhatsApp Community', has:false},
+    ],
+    btnTxt:'Current Plan', btnAction:'',
+    razorpay: null
+  },
+  {
+    name:'Pro', price:'₹499', period:'/month',
+    pop:true,
+    features:[
+      {t:'Unlimited Stock Calls', has:true},
+      {t:'Top 5 Gainers & Losers', has:true},
+      {t:'All Nifty Indices', has:true},
+      {t:'All Courses & PDFs', has:true},
+      {t:'WhatsApp Community Access', has:true},
+      {t:'Email Trade Alerts', has:true},
+      {t:'1-on-1 Mentorship', has:false},
+      {t:'F&O Calls', has:false},
+    ],
+    btnTxt:'Get Pro →', btnAction:'pay_pro',
+    razorpay: { amount: 49900, name:'Pro Monthly Plan' }
+  },
+  {
+    name:'Elite', price:'₹999', period:'/month',
+    pop:false,
+    features:[
+      {t:'Everything in Pro', has:true},
+      {t:'F&O (Options) Calls', has:true},
+      {t:'Monthly Portfolio Review', has:true},
+      {t:'1-on-1 Mentorship Sessions', has:true},
+      {t:'Exclusive Telegram Group', has:true},
+      {t:'Priority Support', has:true},
+      {t:'Early Access to New Calls', has:true},
+      {t:'Sector Rotation Reports', has:true},
+    ],
+    btnTxt:'Get Elite →', btnAction:'pay_elite',
+    razorpay: { amount: 99900, name:'Elite Monthly Plan' }
+  }
+];
+const FAQ_DATA = [
+  { q:'Is this SEBI registered?', a:'No. Pips By Forexx is an educational platform. All calls are for learning purposes only and do not constitute investment advice. Always consult a SEBI-registered advisor for financial decisions.' },
+  { q:'What payment methods are accepted?', a:'All major UPI apps (GPay, PhonePe, Paytm), credit/debit cards, net banking, and wallets — powered by Razorpay.' },
+  { q:'Can I cancel my subscription?', a:'Yes, you can cancel anytime. Your access continues until the end of the billing period. Email us at pipsbyforexx@gmail.com to cancel.' },
+  { q:'What is the refund policy?', a:'We offer a 7-day refund if you are not satisfied. Contact us within 7 days of purchase with your order ID.' },
+  { q:'How are calls delivered?', a:'Stock calls are published on this platform and shared on our WhatsApp and Telegram channels for Pro/Elite members.' },
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let currentUser = null; // null = guest
+let marketOpen = false;
+let tickInterval = null;
+let mktTimeInterval = null;
+
+/* ============================================================
+   MARKET HOURS (IST)
+   ============================================================ */
+function isMarketOpen() {
+  const now = new Date();
+  const ist = new Date(now.toLocaleString('en-US', { timeZone:'Asia/Kolkata' }));
+  const day = ist.getDay(); // 0=Sun,6=Sat
+  const mins = ist.getHours() * 60 + ist.getMinutes();
+  return day >= 1 && day <= 5 && mins >= (9*60+15) && mins <= (15*60+30);
+}
+function getIST() {
+  return new Date().toLocaleString('en-IN', { timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true });
+}
+function getISTDate() {
+  return new Date().toLocaleDateString('en-IN', { timeZone:'Asia/Kolkata', weekday:'short', day:'numeric', month:'short', year:'numeric' });
+}
+
+function updateMarketStatusUI() {
+  marketOpen = isMarketOpen();
+  const open = marketOpen;
+  // nav dot
+  const nd = document.getElementById('nav-mdot'), nt = document.getElementById('nav-mstatus');
+  if(nd) { nd.className = open ? '' : ''; nd.id = 'nav-mdot'; nd.style.background = open ? 'var(--gain)' : 'var(--txt3)'; nd.style.animation = open ? 'blink 1.5s infinite' : 'none'; }
+  if(nt) nt.textContent = open ? 'NSE LIVE' : 'MARKET CLOSED';
+  // hero dot
+  const hd = document.getElementById('mp-live-dot'), ht = document.getElementById('mp-live-txt');
+  if(hd) { hd.id = 'mp-live-dot'; hd.style.background = open ? 'var(--gain)' : 'var(--txt3)'; hd.style.animation = open ? 'blink 1.5s infinite' : 'none'; }
+  if(ht) ht.textContent = open ? 'LIVE' : 'CLOSED';
+  // gl tag home
+  setTag('gl-tag', 'gl-dot', open);
+  setTag('gl-tag2', 'gl-dot2', open);
+  // market page
+  const mt = document.getElementById('mkt-tag-txt');
+  const mtd = document.getElementById('mkt-dot');
+  if(mt) mt.textContent = open ? 'NSE LIVE' : 'MARKET CLOSED';
+  if(mtd) { mtd.className = open ? 'blink-dot g' : 'blink-dot off'; }
+  const mtt = document.getElementById('mkt-time');
+  if(mtt) mtt.textContent = `${getISTDate()} · ${getIST()} IST`;
+  // manage interval
+  if(open && !tickInterval) startPriceTick();
+  else if(!open && tickInterval) { clearInterval(tickInterval); tickInterval = null; }
+}
+
+function setTag(tagId, dotId, open) {
+  const tag = document.getElementById(tagId);
+  const dot = document.getElementById(dotId);
+  if(!tag) return;
+  tag.className = open ? 'tag live' : 'tag closed';
+  if(dot) dot.className = open ? 'blink-dot g' : 'blink-dot off';
+  const span = tag.querySelector('span:last-child') || tag;
+  if(tag.childNodes.length > 1) tag.childNodes[1].textContent = open ? 'LIVE' : 'MARKET CLOSED';
+}
+
+/* ============================================================
+   PRICE SIMULATION (ONLY when market is open)
+   ============================================================ */
+function rw(price, bias, max) {
+  const pct = (Math.random() * max + 0.005) * (Math.random() > 0.28 ? bias : -bias);
+  return +(price * (1 + pct / 100)).toFixed(2);
+}
+
+function startPriceTick() {
+  tickInterval = setInterval(() => {
+    if(!isMarketOpen()) { clearInterval(tickInterval); tickInterval = null; updateMarketStatusUI(); return; }
+    GAINERS_DATA.forEach((s, i) => {
+      const old = s.price;
+      s.price = rw(s.price, 1, 0.06);
+      flashPrice(`gp-${i}`, s.price, s.price > old, '₹');
+      flashPrice(`gp2-${i}`, s.price, s.price > old, '₹');
+    });
+    LOSERS_DATA.forEach((s, i) => {
+      const old = s.price;
+      s.price = rw(s.price, -1, 0.05);
+      flashPrice(`lp-${i}`, s.price, s.price > old, '₹');
+      flashPrice(`lp2-${i}`, s.price, s.price > old, '₹');
+    });
+    ALL_INDICES.forEach((idx, i) => {
+      idx.price = rw(idx.price, 0, 0.02);
+      const el = document.getElementById(`idx-${idx.id}`);
+      if(el) el.textContent = idx.price.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+    });
+    renderTicker();
+    renderHeroPanel();
+  }, 4000); // 4 second ticks during market hours
+}
+
+function flashPrice(id, price, up, prefix='') {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = prefix + price.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  el.classList.remove('flash-up','flash-dn');
+  void el.offsetWidth;
+  el.classList.add(up ? 'flash-up' : 'flash-dn');
+}
+
+/* ============================================================
+   RENDER: TICKER TAPE
+   ============================================================ */
+function renderTicker() {
+  const items = [...INDICES_BROAD.slice(0,5), ...GAINERS_DATA.slice(0,3), ...LOSERS_DATA.slice(0,3)];
+  const html = items.map(d => {
+    const up = d.chg >= 0;
+    const price = d.price.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+    return `<span class="ti"><span class="ti-name">${d.sym||d.name}</span><span class="ti-price">₹${price}</span><span class="ti-ch ${up?'up':'dn'}">${up?'▲':'▼'}${Math.abs(d.chg).toFixed(2)}%</span></span>`;
+  }).join('');
+  const inner = document.getElementById('TICKER-INNER');
+  if(inner) inner.innerHTML = html + html; // doubled for seamless loop
+}
+
+/* ============================================================
+   RENDER: HERO PANEL
+   ============================================================ */
+function renderHeroPanel() {
+  const container = document.getElementById('hero-indices');
+  if(!container) return;
+  const show = INDICES_BROAD.slice(0,5).concat(INDICES_SECTOR.slice(0,3));
+  container.innerHTML = show.map((idx,i) => {
+    const up = idx.chg >= 0;
+    return `<div class="mp-row">
+      <div><div class="mp-name">${idx.name}</div></div>
+      <div class="mp-price" id="idx-h-${idx.id}">${idx.price.toLocaleString('en-IN',{minimumFractionDigits:2})}</div>
+      <div class="mp-ch ${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(idx.chg).toFixed(2)}%</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   RENDER: GAINERS / LOSERS
+   ============================================================ */
+function renderGL(data, containerId, type) {
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML = data.map((s, i) => {
+    const up = s.chg >= 0;
+    return `<div class="gl-row">
+      <div><div class="gl-sym">${s.sym}</div><div class="gl-co">${s.name}</div></div>
+      <div class="gl-price" id="${type}p-${i}">₹${s.price.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+      <div class="gl-pct ${up?'up':'dn'}">${up?'+':''}${s.chg.toFixed(2)}%</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   RENDER: STOCK CALLS
+   ============================================================ */
+function renderCalls(containerId, data) {
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML = data.map(c => {
+    const locked = c.premium && !isPremium();
+    return `<div class="call-card ${c.sig}">
+      <div class="top-bar"></div>
+      <div class="call-body">
+        <div class="call-meta">
+          <div><div class="call-sym">${c.sym}</div><div class="call-xch">${c.xch} · ${c.date}</div></div>
+          <span class="sig-pill ${c.sig}">${c.sig.toUpperCase()}</span>
+        </div>
+        <div class="call-levels">
+          <div class="cl-box entry"><div class="cl-lbl">Entry</div><div class="cl-val">₹${c.entry}</div></div>
+          <div class="cl-box target"><div class="cl-lbl">Target</div><div class="cl-val">₹${c.target}</div></div>
+          <div class="cl-box sl"><div class="cl-lbl">Stop Loss</div><div class="cl-val">₹${c.sl}</div></div>
+        </div>
+      </div>
+      <div class="call-footer">
+        <span class="call-date">Posted ${c.date}</span>
+        <span class="call-status ${c.status}">${c.status === 'active' ? '● Active' : c.status === 'hit' ? '✓ Target Hit' : '✗ SL Hit'}</span>
+      </div>
+      ${locked ? `<div class="call-lock"><div class="lock-ico">🔒</div><div class="lock-txt">Premium members only</div><button class="btn-unlock" onclick="nav('pricing')">Unlock Premium</button></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function filterCalls(type, btn) {
+  document.querySelectorAll('.cf').forEach(b => b.classList.remove('act'));
+  btn.classList.add('act');
+  let data = CALLS_DATA;
+  if(type === 'buy') data = data.filter(c => c.sig === 'buy');
+  else if(type === 'sell') data = data.filter(c => c.sig === 'sell');
+  else if(type === 'active') data = data.filter(c => c.status === 'active');
+  else if(type === 'hit') data = data.filter(c => c.status === 'hit');
+  renderCalls('ALL-CALLS', data);
+}
+
+/* ============================================================
+   RENDER: INDICES
+   ============================================================ */
+function renderIndicesGroup(data, containerId) {
+  const el = document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML = data.map(idx => {
+    const up = idx.chg >= 0;
+    return `<div class="idx-card ${up?'up':'dn'}">
+      <div class="idx-name">${idx.name}</div>
+      <div class="idx-price" id="idx-${idx.id}">${idx.price.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+      <div class="idx-chg ${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(idx.chg).toFixed(2)}% &nbsp;(${up?'+':''}${idx.amt > 0 ? '+' : ''}${idx.amt.toFixed(2)})</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   RENDER: COURSES
+   ============================================================ */
+function renderCourses() {
+  const el = document.getElementById('COURSES-GRID');
+  if(el) el.innerHTML = COURSES_DATA.map(c => `
+    <div class="course-card">
+      <div class="course-thumb ${c.color}">${c.icon}</div>
+      <div class="course-body">
+        <div class="course-cat">${c.cat} · ${c.chapters} chapters</div>
+        <div class="course-title">${c.title}</div>
+        <div class="course-desc">${c.desc}</div>
+        <div class="course-meta">
+          <span class="course-badge ${c.free?'cb-free':'cb-premium'}">${c.free?'Free':'Premium'}</span>
+          <button class="btn-course" onclick="${c.free ? `toast('📚 Course content coming soon!','ok')` : `nav('pricing')`}">${c.free ? 'Start Learning' : 'Unlock'}</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const rl = document.getElementById('RESOURCES');
+  if(rl) rl.innerHTML = RESOURCES_DATA.map(r => `
+    <div class="resource-row" onclick="${r.free ? `toast('📄 Download will be available soon','ok')` : `nav('pricing')`}">
+      <div class="res-icon">${r.icon}</div>
+      <div class="res-info"><div class="res-title">${r.title}</div><div class="res-sub">${r.sub}</div></div>
+      <span class="course-badge ${r.free?'cb-free':'cb-premium'} res-badge">${r.free?'Free':'Premium'}</span>
+      ${!r.free ? '<span class="res-lock">🔒</span>' : '<span class="res-lock">↓</span>'}
+    </div>`).join('');
+}
+
+/* ============================================================
+   RENDER: PRICING
+   ============================================================ */
+function renderPricing() {
+  const el = document.getElementById('PRICING-GRID');
+  if(el) el.innerHTML = PLANS_DATA.map(p => `
+    <div class="plan-card ${p.pop?'featured':''}">
+      ${p.pop ? '<div class="plan-pop">Most Popular</div>' : ''}
+      <div class="plan-name">${p.name}</div>
+      <div class="plan-price">${p.price}</div>
+      <div class="plan-period">${p.period}</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">${p.features.map(f=>`<li class="${f.has?'has':''}">${f.t}</li>`).join('')}</ul>
+      <button class="btn-plan" onclick="${p.razorpay ? `initiatePayment('${p.name}',${p.razorpay.amount},'${p.razorpay.name}')` : `toast('You are on the free plan.','ok')`}">${p.btnTxt}</button>
+    </div>`).join('');
+
+  const fq = document.getElementById('FAQ');
+  if(fq) fq.innerHTML = FAQ_DATA.map((f,i) => `
+    <div style="background:var(--surface);border:1px solid var(--bdr);overflow:hidden;">
+      <div style="padding:16px 20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--txt);" onclick="toggleFaq(${i},this)">
+        ${f.q}<span style="color:var(--txt3);font-size:18px;transition:.3s" id="faq-ico-${i}">+</span>
+      </div>
+      <div id="faq-body-${i}" style="display:none;padding:0 20px 16px;font-size:13px;color:var(--txt2);line-height:1.7;border-top:1px solid var(--bdr);">${f.a}</div>
+    </div>`).join('');
+}
+function toggleFaq(i,el) {
+  const body = document.getElementById(`faq-body-${i}`), ico = document.getElementById(`faq-ico-${i}`);
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  if(ico) ico.textContent = open ? '+' : '−';
+}
+
+/* ============================================================
+   PAYMENT — RAZORPAY
+   ============================================================ */
+function initiatePayment(plan, amount, desc) {
+  if(!currentUser) { openAuth('signup'); toast('Please create an account first to subscribe.','ok'); return; }
+  const options = {
+    key: 'rzp_test_XXXXXXXXXXXXXXXX', // ← Replace with your live Razorpay key
+    amount: amount, // paise
+    currency: 'INR',
+    name: 'PIPS BY FOREXX',
+    description: desc,
+    image: '',
+    prefill: {
+      name: currentUser.name || '',
+      email: currentUser.email || '',
+      contact: currentUser.phone || ''
+    },
+    theme: { color: '#1557FF' },
+    handler: function(response) {
+      // In production: verify payment on your backend
+      currentUser.tier = plan.toLowerCase();
+      updateNavUser();
+      toast(`🎉 Welcome to ${plan}! Payment ID: ${response.razorpay_payment_id}`, 'ok');
+      nav('calls');
+    },
+    modal: {
+      ondismiss: function() { toast('Payment cancelled.','err'); }
+    }
+  };
+  try {
+    const rzp = new Razorpay(options);
+    rzp.on('payment.failed', (r) => toast(`Payment failed: ${r.error.description}`,'err'));
+    rzp.open();
+  } catch(e) {
+    // Razorpay script not loaded in preview
+    toast(`💳 Razorpay integration active. Replace test key with your live key.`,'ok');
+  }
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+function openAuth(tab) {
+  document.getElementById('AUTH-OVERLAY').classList.add('show');
+  switchTab(tab);
+  document.body.style.overflow = 'hidden';
+}
+function closeAuth() {
+  document.getElementById('AUTH-OVERLAY').classList.remove('show');
+  document.body.style.overflow = '';
+}
+function overlayClose(e) { if(e.target.id === 'AUTH-OVERLAY') closeAuth(); }
+function switchTab(t) {
+  document.getElementById('tab-login').classList.toggle('act', t === 'login');
+  document.getElementById('tab-signup').classList.toggle('act', t === 'signup');
+  document.getElementById('FORM-LOGIN').style.display = t === 'login' ? 'block' : 'none';
+  document.getElementById('FORM-SIGNUP').style.display = t === 'signup' ? 'block' : 'none';
+}
+function doLogin() {
+  const e = document.getElementById('li-email').value.trim();
+  const p = document.getElementById('li-pass').value;
+  if(!e || !p) { toast('Please fill all fields.','err'); shakeBox(); return; }
+  if(!e.includes('@')) { toast('Invalid email address.','err'); shakeBox(); return; }
+  currentUser = { name: e.split('@')[0], email: e, tier: 'free' };
+  loginDone();
+}
+function doSignup() {
+  const n = document.getElementById('su-name').value.trim();
+  const e = document.getElementById('su-email').value.trim();
+  const ph = document.getElementById('su-phone').value.trim();
+  const p = document.getElementById('su-pass').value;
+  if(!n||!e||!p) { toast('Please fill all required fields.','err'); shakeBox(); return; }
+  if(!e.includes('@')) { toast('Invalid email.','err'); return; }
+  if(p.length < 8) { toast('Password must be at least 8 characters.','err'); return; }
+  currentUser = { name: n, email: e, phone: ph, tier: 'free' };
+  loginDone();
+}
+function doGuest() {
+  currentUser = { name: 'Guest', email: '', tier: 'guest' };
+  loginDone();
+}
+function loginDone() {
+  closeAuth();
+  updateNavUser();
+  updateCallsAccessNotice();
+  toast(`Welcome, ${currentUser.name}! 👋`,'ok');
+  nav('calls');
+}
+function doLogout() {
+  currentUser = null;
+  document.getElementById('nav-guest-btns').style.display = 'flex';
+  document.getElementById('nav-user-area').style.display = 'none';
+  updateCallsAccessNotice();
+  toast('Signed out.','ok');
+  nav('home');
+}
+function isPremium() {
+  return currentUser && (currentUser.tier === 'pro' || currentUser.tier === 'elite');
+}
+function updateNavUser() {
+  if(!currentUser) return;
+  document.getElementById('nav-guest-btns').style.display = 'none';
+  document.getElementById('nav-user-area').style.display = 'flex';
+  document.getElementById('nav-uname').textContent = currentUser.name;
+  const badge = document.getElementById('nav-tier');
+  const tier = currentUser.tier || 'free';
+  badge.textContent = tier.toUpperCase();
+  badge.className = `nav-badge ${tier === 'free' || tier === 'guest' ? 'free' : 'pro'}`;
+}
+function updateCallsAccessNotice() {
+  const lbl = document.getElementById('access-label');
+  if(!lbl) return;
+  if(!currentUser) lbl.textContent = 'Guest';
+  else if(isPremium()) lbl.textContent = `${currentUser.name} (Premium)`;
+  else lbl.textContent = currentUser.name;
+}
+function shakeBox() {
+  const b = document.querySelector('.auth-box');
+  if(!b) return;
+  b.style.transform = 'translateX(-8px)';
+  setTimeout(() => b.style.transform = 'translateX(7px)', 80);
+  setTimeout(() => b.style.transform = 'translateX(-5px)', 160);
+  setTimeout(() => b.style.transform = 'none', 240);
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function nav(page) {
+  document.querySelectorAll('.PG').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.NL').forEach(l => l.classList.remove('act'));
+  const map = { home:'PG-HOME', market:'PG-MARKET', calls:'PG-CALLS', courses:'PG-COURSES', pricing:'PG-PRICING' };
+  const pg = document.getElementById(map[page]);
+  if(pg) { pg.classList.add('on'); }
+  const nl = document.getElementById(`nl-${page}`);
+  if(nl) nl.classList.add('act');
+  document.getElementById('MOB').classList.remove('open');
+  window.scrollTo({top:0, behavior:'smooth'});
+  // Lazy render
+  if(page === 'market') { renderIndicesGroup(INDICES_BROAD,'IDX-BROAD'); renderIndicesGroup(INDICES_SECTOR,'IDX-SECTOR'); renderIndicesGroup(INDICES_CAP,'IDX-CAP'); renderGL(GAINERS_DATA,'GAINERS2','gp'); renderGL(LOSERS_DATA,'LOSERS2','lp2'); }
+  if(page === 'calls') { renderCalls('ALL-CALLS', CALLS_DATA); updateCallsAccessNotice(); }
+  if(page === 'courses') { renderCourses(); }
+  if(page === 'pricing') { renderPricing(); }
+}
+function toggleMob() { document.getElementById('MOB').classList.toggle('open'); }
+function scrollDisclaimer() { document.querySelector('.disclaimer-box')?.scrollIntoView({behavior:'smooth'}); }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let _toastT;
+function toast(msg, type='ok') {
+  const t = document.getElementById('TOAST');
+  const ico = document.getElementById('T-ICO');
+  const txt = document.getElementById('T-MSG');
+  t.className = `show ${type}`;
+  ico.textContent = type === 'ok' ? '✓' : '⚠';
+  txt.textContent = msg;
+  clearTimeout(_toastT);
+  _toastT = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+const CX = document.getElementById('CX');
+document.addEventListener('mousemove', e => { CX.style.left = e.clientX + 'px'; CX.style.top = e.clientY + 'px'; });
+document.addEventListener('mouseover', e => {
+  const t = e.target;
+  if(t.tagName === 'BUTTON' || t.tagName === 'A' || t.classList.contains('NL') || t.classList.contains('cc') || t.classList.contains('idx-card') || t.classList.contains('gl-row') || t.classList.contains('course-card') || t.classList.contains('plan-card')) {
+    CX.style.width = '32px'; CX.style.height = '32px'; CX.style.borderColor = 'var(--cyan)'; CX.style.background = 'rgba(0,207,255,0.08)';
+  }
+});
+document.addEventListener('mouseout', () => { CX.style.width = '18px'; CX.style.height = '18px'; CX.style.borderColor = 'var(--cyan)'; CX.style.background = 'transparent'; });
+
+/* ============================================================
+   NAV SCROLL
+   ============================================================ */
+window.addEventListener('scroll', () => { document.getElementById('NAV').classList.toggle('scrolled', window.scrollY > 40); });
+
+/* ============================================================
+   CANDLESTICK BG ANIMATION
+   ============================================================ */
+(function initCandles() {
+  const cv = document.getElementById('CCANVAS');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  let candles = [];
+  function resize() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  for(let i=0;i<22;i++) candles.push({ x:Math.random()*window.innerWidth, y:window.innerHeight+Math.random()*window.innerHeight, w:6+Math.random()*10, h:24+Math.random()*70, wick:12+Math.random()*35, spd:0.3+Math.random()*0.6, bull:Math.random()>.45, op:0.08+Math.random()*0.14 });
+  function draw() {
+    ctx.clearRect(0,0,cv.width,cv.height);
+    candles.forEach(c => {
+      ctx.globalAlpha = c.op;
+      const col = c.bull ? 'rgba(0,200,122,1)' : 'rgba(232,54,77,1)';
+      ctx.strokeStyle = col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(c.x+c.w/2, c.y-c.h); ctx.lineTo(c.x+c.w/2, c.y-c.h-c.wick); ctx.stroke();
+      ctx.fillStyle = col; ctx.fillRect(c.x, c.y-c.h, c.w, c.h); ctx.strokeRect(c.x, c.y-c.h, c.w, c.h);
+      ctx.beginPath(); ctx.moveTo(c.x+c.w/2, c.y); ctx.lineTo(c.x+c.w/2, c.y+c.wick*.5); ctx.stroke();
+      c.y -= c.spd;
+      if(c.y+c.h+c.wick<0) { c.y=cv.height+c.h+c.wick; c.x=Math.random()*cv.width; c.bull=Math.random()>.45; }
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ============================================================
+   HERO STATS COUNT-UP
+   ============================================================ */
+function countUp(id, to, suffix='', prefix='') {
+  const el = document.getElementById(id);
+  if(!el) return;
+  let start = 0;
+  const dur = 2000, step = 16;
+  const inc = to / (dur/step);
+  const t = setInterval(() => {
+    start = Math.min(start+inc, to);
+    el.textContent = prefix + Math.round(start).toLocaleString('en-IN') + suffix;
+    if(start >= to) clearInterval(t);
+  }, step);
+}
+
+/* ============================================================
+   MATRIX EFFECT (subtle, for home bg)
+   ============================================================ */
+// Keeping canvas-only candle effect, no extra matrix needed
+
+/* ============================================================
+   INIT
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  // First render
+  renderTicker();
+  renderHeroPanel();
+  renderGL(GAINERS_DATA, 'GAINERS', 'g');
+  renderGL(LOSERS_DATA, 'LOSERS', 'l');
+  renderCalls('HOME-CALLS', CALLS_DATA.filter(c => !c.premium).slice(0,3));
+
+  // Market status
+  updateMarketStatusUI();
+  setInterval(updateMarketStatusUI, 30000);
+  setInterval(() => {
+    const t = document.getElementById('mkt-time');
+    if(t) t.textContent = `${getISTDate()} · ${getIST()} IST`;
+  }, 1000);
+
+  // Hero count-up
+  setTimeout(() => {
+    countUp('hs1', 2500, '+');
+    countUp('hs2', 78, '%');
+    countUp('hs3', 1200, '+');
+  }, 1200);
+});
+</script>
+</body>
+</html>
